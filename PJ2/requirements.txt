@@ -1,0 +1,4 @@
+# Install PyTorch with CUDA support for the host before installing these dependencies.
+transformers==4.55.4
+accelerate==1.10.1
+numpy>=1.26,<3
