@@ -1,0 +1,1122 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PJ2 · 匿名抽审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152842;background:#f4f6fb;font:16px/1.65 system-ui,'Microsoft Yahei',sans-serif}main,header>div{max-width:1060px;margin:auto;padding:16px}header{background:#102173;color:white;position:sticky;top:0;z-index:2}header>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header strong{margin-right:auto}button,select{font:inherit;padding:6px 12px;border:1px solid #becbe3;background:white;border-radius:7px;color:#152842;cursor:pointer}button:disabled{opacity:.55;cursor:default}button.active,.primary{background:#123dce;color:white;border-color:#123dce}h1{line-height:1.3;font-size:26px}h2{font-size:18px;margin:5px 0 8px}h3{color:#1739ac;margin:0 0 8px;font-size:16px}nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}p{margin:8px 0}section,.panel{background:white;border:1px solid #dde3f1;border-radius:12px;margin:14px 0;padding:18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article{min-width:0}article+article{border-left:1px solid #dbe2f1;padding-left:14px}summary{cursor:pointer;color:#20449a;overflow-wrap:anywhere}pre,small,.english{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 system-ui;color:#4b5c77}pre{max-height:330px;overflow-y:auto;background:#f6f8fe;border-radius:6px;padding:10px}textarea{width:100%;resize:vertical;border-radius:6px;border:1px solid #c8d2e2;padding:9px;font:14px/1.6 inherit;font-family:inherit;font-size:14px;line-height:1.6}details{margin:8px 0}label{display:inline-block;margin:4px 9px 8px 0;font-size:14px}select{margin-left:6px}input{accent-color:#123dce;transform:scale(1.3);margin-right:9px}.check{padding:10px 14px;background:#edf1ff;display:block;color:#123686;border-radius:8px;cursor:pointer}.note{border-left:4px solid #123dce;padding-left:12px}footer{margin-bottom:45px}section.ok{border-color:#45977a}@media(max-width:680px){.grid{grid-template-columns:1fr}article+article{border-left:none;padding-left:0;border-top:1px solid #dbe2f1;padding-top:12px}header>div{padding:9px 12px;font-size:14px}header strong{display:none}header span{margin-right:auto}section,.panel{padding:12px}}
+</style><header><div><strong>PJ2　/　650 tokens　·　匿名抽审</strong><span id="meter">0 / 12</span><button id="save" disabled>导出复核表</button></div></header>
+<main><h1>逐要点复核</h1><p>4 道 Angular 题，每题的 A、B 代号独立分配。下方已填入 AI 初审意见，方法身份保密。展开原文核对后，可直接改分、改依据。每个要点勾选一次，同时确认 A 和 B。</p>
+<p class="note">回答是否正确与引用是否直接支持分开判断。遗漏两项均为 0。仅以回答列出的引文判支持，补充参考用于核查事实。确认 12 个要点后导出 24 行 CSV。进度仅保留在当前页面，请在关闭前导出。</p><nav><button onclick="show(0)">1 · Signals 与变更检测</button><button onclick="show(1)">2 · 移除 entryComponents</button><button onclick="show(2)">3 · 滚动偏移设置</button><button onclick="show(3)">4 · 异步读取本地存储</button></nav><div class="page" hidden><h2>Signals 与变更检测　<small>fs-angular-76186753</small></h2><p>区分题目所处的预览阶段、v17 的 Signals 库和 v18 的部分 API。路线图承诺后续集成，是否足以推出性能提升？</p><details open><summary>原问题</summary><pre>Is there any sense already for using signals in Angular?
+According to RFC3 signal-based components with change detection strategy based fully on signals are planned as next thing to be released. So as of now, with zone-based change detection strategy, is there any sense of using signals over the traditional way of setting values to class&#x27; properties? Will signals&#x27; dependency tree eg. gain performance in zone-based components?</pre></details><div class="panel"><article><h3>A 与 B 回答及引用相同</h3><p>Yes, signals offer performance benefits by enabling efficient change detection and dependency tracking. However, in zone-based components, their advantage over traditional property updates is limited. Full signal-based change detection is planned for future releases, with current use cases primarily in `OnPush` components and effects.</p><details><summary>实际引用 · angular/adev/src/content/guide/signals/overview.md_0_7975#3948</summary><pre>When you read a signal within an `OnPush` component&#x27;s template, Angular tracks the signal as a dependency of that component. When the value of that signal changes, Angular automatically [marks](api/core/ChangeDetectorRef#markforcheck) the component to ensure it gets updated the next time change detection runs. Refer to the [Skipping component subtrees](best-practices/skipping-subtrees) guide for more information about `OnPush` components.
+
+## Effects
+
+Signals are useful because they notify interested consumers when they change. An **effect** is an operation that runs whenever one or more signal values change. You can create an effect with the `effect` function:
+
+```ts
+effect(() =&gt; {
+  console.log(`The current count is: ${count()}`);
+});
+```
+
+</pre></details><details><summary>实际引用 · angular/packages/core/primitives/signals/README.md_0_7977#3261</summary><pre>The signals library provides an operation to watch a reactive function and receive notifications when the dependencies of that function change. This is used within Angular to build `effect()`.
+
+`effect()` schedules and runs a side-effectful function inside a reactive context. Signal dependencies of this function are captured, and the side effect is re-executed whenever any of its dependencies produces a new value.
+
+```typescript
+const counter = signal(0);
+effect(() =&gt; console.log(&#x27;The counter is:&#x27;, counter()));
+// The counter is: 0
+
+counter.set(1);
+// The counter is: 1
+```
+
+Effects do not execute synchronously with the set (see the section on glitch-free execution below), but are scheduled and resolved by the framework. The exact timing of effects is unspecified.
+
+## Producer and Consumer
+
+</pre></details><details><summary>实际引用 · angular/adev/src/content/reference/roadmap.md_0_7060#2308</summary><pre>&lt;docs-card-container&gt;
+  &lt;docs-card title=&quot;Deliver Angular Signals&quot; href=&quot;https://github.com/angular/angular/discussions/49685&quot;&gt;
+  This project rethinks the Angular reactivity model by introducing Signals as a reactivity primitive. The initial planning resulted in hundreds of discussions, conversations with developers, feedback sessions, user experience studies, and a series of RFCs, which received over 1,000 comments.
+
+  As part of the v17 release, we graduated the Angular Signals library from developer preview. In v18 you can now use signal-based queries, inputs, and model inputs in developer preview. Next we&#x27;ll continue addressing community feedback before graduating these APIs to stable and integrate signals deeper in Angular&#x27;s change detection mechanism.
+  &lt;/docs-card&gt;
+  &lt;docs-card title=&quot;Zoneless Angular&quot; href=&quot;&quot;&gt;
+</pre></details></article></div><section><h2>1　预览状态与 API 变动风险</h2><p class="english">Signals in Angular are currently in a developer preview stage, with potential for breaking changes in the APIs.</p><div class="grid"><article class="score" data-row="0"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未说明预览状态及破坏性变更风险。所引路线图称 Signals 库在 v17 已结束预览，v18 仍在预览的是部分 API。通用发布政策不能确定提问时的版本。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611</textarea></details></article><article class="score" data-row="4"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未说明预览状态及破坏性变更风险。所引路线图称 Signals 库在 v17 已结束预览，v18 仍在预览的是部分 API。通用发布政策不能确定提问时的版本。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611</textarea></details></article></div><details><summary>补充参考 · angular/adev/src/content/reference/releases.md_9019_12966#2611</summary><pre>1. Update from version 10 to version 11.
+1. Update from version 11 to version 12.
+
+## Developer Preview
+
+Occasionally we introduce new APIs under the label of &quot;Developer Preview&quot;. These are APIs that are fully functional and polished, but that we are not ready to stabilize under our normal deprecation policy.
+
+This may be because we want to gather feedback from real applications before stabilization, or because the associated documentation or migration tooling is not fully complete.
+
+The policies and practices that are described in this document do not apply to APIs marked as Developer Preview. Such APIs can change at any time, even in new patch versions of the framework. Teams should decide for themselves whether the benefits of using Developer Preview APIs are worth the risk of breaking changes outside of our normal use of semantic versioning.
+
+## Experimental
+
+</pre></details><details><summary>补充参考 · angular/contributing-docs/dev_preview_and_experimental.md_0_1207#0</summary><pre>## Releasing APIs before they&#x27;re fully stable
+
+The Angular team may occasionally seek to release a feature or API without immediately
+including this API in Angular&#x27;s normal support and deprecation category. You can use
+one of two labels on such APIs: Developer Preview and Experimental. APIs tagged this way
+are not subject to Angular&#x27;s breaking change and deprecation policy.
+
+Use the sections below to decide whether a pre-stable tag makes sense. 
+
+### Developer Preview
+
+Use &quot;Developer Preview&quot; when:
+* The team has relatively high confidence the API will ship as stable.
+* The team needs additional community feedback before fully committing to an exact API shape.
+* The API may undergo only minor, superficial changes. This can include changes like renaming
+  or reordering parameters, but should not include significant conceptual or structural changes.
+
+### Experimental
+
+</pre></details><details><summary>补充参考 · angular/packages/localize/tools/README.md_0_202#0</summary><pre>### Disclaimer
+
+The localize tools are consumed via the Angular CLI. The programmatic APIs are not considered officially
+supported though and are not subject to the breaking change guarantees of SemVer.</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>2　Zone 检测机制和当前性能收益</h2><p class="english">Signals are currently tied to the existing change detection mechanisms, offering no current performance advantages.</p><div class="grid"><article class="score" data-row="1"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答先肯定性能收益，再称 Zone 下优势有限，未给出题设所要求的当前无性能优势结论。引文描述依赖跟踪与下次检测时更新，未比较性能。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/guide/signals/overview.md_0_7975#3948 | angular/packages/core/primitives/signals/README.md_0_7977#3261</textarea></details></article><article class="score" data-row="5"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答先肯定性能收益，再称 Zone 下优势有限，未给出题设所要求的当前无性能优势结论。引文描述依赖跟踪与下次检测时更新，未比较性能。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/guide/signals/overview.md_0_7975#3948 | angular/packages/core/primitives/signals/README.md_0_7977#3261</textarea></details></article></div><details><summary>补充参考 · angular/adev/src/content/guide/zoneless.md_0_7604#0</summary><pre># Angular without ZoneJS (Zoneless)
+
+## Why use Zoneless?
+
+The main advantages to removing ZoneJS as a dependency are:
+
+- **Improved performance**: ZoneJS uses DOM events and async tasks as indicators of when application state _might_ have updated and subsequently triggers application synchronization to run change detection on the application&#x27;s views. ZoneJS does not have any insight into whether application state actually changed and so this synchronization is triggered more frequently than necessary.
+- **Improved Core Web Vitals**: ZoneJS brings a fair amount of overhead, both in payload size and in startup time cost.
+- **Improved debugging experience**: ZoneJS makes debugging code more difficult. Stack traces are harder to understand with ZoneJS. It&#x27;s also difficult to understand when code breaks as a result of being outside the Angular Zone.
+</pre></details><details><summary>补充参考 · angular/packages/core/src/change_detection/scheduling/zoneless_scheduling_impl.ts_2032_10570#8048</summary><pre>      this.zoneIsDefined &amp;&amp;
+      Zone.current.get(angularZoneInstanceIdProperty + this.angularZoneId)
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Calls ApplicationRef._tick inside the `NgZone`.
+   *
+   * Calling `tick` directly runs change detection and cancels any change detection that had been
+   * scheduled previously.
+   *
+   * @param shouldRefreshViews Passed directly to `ApplicationRef._tick` and skips straight to
+   *     render hooks when `false`.
+   */</pre></details><details><summary>补充参考 · angular/packages/core/test/change_detection_scheduler_spec.ts_22688_30746#7866</summary><pre>    // schedules change detection
+    fixture.debugElement.injector.get(ChangeDetectorRef).markForCheck();
+    expect(didRun).toBe(false);
+    tick();
+    expect(didRun).toBe(true);
+  }));
+});</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>3　未来完整实现与性能预期</h2><p class="english">Future performance improvements are expected with the full implementation of signal-based components.</p><div class="grid"><article class="score" data-row="2"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答提到未来完整支持信号式检测，未说完整实现后预计会提速。所引路线图只承诺更深入集成，不能把开发计划等同于性能预期。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/roadmap.md_0_7060#866</textarea></details></article><article class="score" data-row="6"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答提到未来完整支持信号式检测，未说完整实现后预计会提速。所引路线图只承诺更深入集成，不能把开发计划等同于性能预期。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/roadmap.md_0_7060#866</textarea></details></article></div><details><summary>补充参考 · angular/adev/src/content/reference/roadmap.md_0_7060#866</summary><pre>1. Improve the [Angular developer experience](#improving-the-angular-developer-experience) and
+2. Improve the [framework’s performance](#fast-by-default).
+
+Continue reading to learn how we plan to deliver these objectives with specific project work.
+
+## Explore modern Angular
+
+Start developing with the latest Angular features from our roadmap. This list represents the current status of new features from our roadmap:
+
+### Available to experiment with
+
+* [Explore Angular Signals](guide/signals)
+* [Event replay with SSR](https://angular.dev/api/platform-browser/withEventReplay)
+* [Zoneless change detection](https://angular.dev/guide/experimental/zoneless)
+* [Hydration support for i18n blocks](https://angular.dev/api/platform-browser/withI18nSupport)
+
+### Production ready
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>4　企业应用的采用建议</h2><p class="english">It is not advisable to implement signals in enterprise applications at this stage due to their instability and lack of performance benefits.</p><div class="grid"><article class="score" data-row="3"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未给企业应用采用建议。所引路线图没有企业部署结论，参考发布政策也仅建议团队自行权衡预览 API 的风险。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611</textarea></details></article><article class="score" data-row="7"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未给企业应用采用建议。所引路线图没有企业部署结论，参考发布政策也仅建议团队自行权衡预览 API 的风险。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611</textarea></details></article></div><details><summary>补充参考 · angular/adev/src/content/reference/releases.md_9019_12966#2611</summary><pre>1. Update from version 10 to version 11.
+1. Update from version 11 to version 12.
+
+## Developer Preview
+
+Occasionally we introduce new APIs under the label of &quot;Developer Preview&quot;. These are APIs that are fully functional and polished, but that we are not ready to stabilize under our normal deprecation policy.
+
+This may be because we want to gather feedback from real applications before stabilization, or because the associated documentation or migration tooling is not fully complete.
+
+The policies and practices that are described in this document do not apply to APIs marked as Developer Preview. Such APIs can change at any time, even in new patch versions of the framework. Teams should decide for themselves whether the benefits of using Developer Preview APIs are worth the risk of breaking changes outside of our normal use of semantic versioning.
+
+## Experimental
+
+</pre></details><details><summary>补充参考 · angular/contributing-docs/dev_preview_and_experimental.md_0_1207#879</summary><pre>Use &quot;Experimental&quot; when:
+* The team has low-to-medium confidence that the API should exist at all.
+* The team needs additional community feedback before deciding to move forward with the API at all.
+* The API may undergo significant conceptual or structural changes.
+* The API relies on a not-yet-standardized platform feature.
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><footer><button class="primary" onclick="nextUnseen()">前往未核对要点</button></footer></div><div class="page" hidden><h2>移除 entryComponents　<small>fs-angular-77057726</small></h2><p>第 1 点单独检查 Ivy 原因，第 2 点看是否交代移除旧配置，第 3 点按题中 NgModule 场景判断。</p><details open><summary>原问题</summary><pre>entrycomponents substitution in angular 16
+I&#x27;ve updated my project to Angular 16. In app.module.ts, I have an array of components named entryComponents. However, the entryComponents is no longer available in Angular 16. Where should I add these components to my project:
+entryComponents:[
+    PayResultDialogComponent,
+    MessageBoxComponent
+  ],</pre></details><div class="panel grid"><article><h3>回答 A</h3><p>`entryComponents` is removed in Angular 16. Move `PayResultDialogComponent` and `MessageBoxComponent` to the `declarations` array of their respective modules. No substitution is needed; simply update module definitions as per Angular&#x27;s module structure.</p><details><summary>实际引用 · angular/CHANGELOG.md_231837_239004#2912</summary><pre>- * `entryComponents` has been deleted from the `@NgModule` and `@Component` public APIs. Any usages can be removed since they weren&#x27;t doing anyting.
+  * `ANALYZE_FOR_ENTRY_COMPONENTS` injection token has been deleted. Any references can be removed.
+- ComponentRef.setInput will only set the input on the
+  component if it is different from the previous value (based on `Object.is`
+  equality). If code relies on the input always being set, it should be
+  updated to copy objects or wrap primitives in order to ensure the input
+  value differs from the previous call to `setInput`.
+- `RendererType2.styles` no longer accepts a nested arrays.
+- The `APP_ID` token value is no longer randomly generated. If you are bootstrapping multiple application on the same page you will need to set to provide the `APP_ID` yourself.
+
+</pre></details><details><summary>实际引用 · angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803</summary><pre>      &quot;If you rely on `ComponentRef.setInput` to set the component input even if it&#x27;s the same based on `Object.is` equality check, make sure you copy its value.&quot;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Advanced,
+    step: &#x27;v16 ANALYZE_FOR_ENTRY_COMPONENTS&#x27;,
+    action:
+      &#x27;Update your code to remove any reference to `ANALYZE_FOR_ENTRY_COMPONENTS` injection token as it has been deleted.&#x27;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Basic,
+    step: &#x27;v16 entry components&#x27;,
+    action:
+      &#x27;`entryComponents` is no longer available and any reference to it can be removed from the `@NgModule` and `@Component` public APIs.&#x27;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Medium,
+    step: &#x27;v16 ngTemplateOutletContext&#x27;,
+    action:
+</pre></details></article><article><h3>回答 B</h3><p>`entryComponents` is deprecated in Angular 16 and removed from public APIs. These components should be moved to the `declarations` array of their respective modules. No further substitution is needed as Ivy no longer requires `entryComponents` for dynamic component loading.</p><details><summary>实际引用 · angular/CHANGELOG.md_231837_239004#2912</summary><pre>- * `entryComponents` has been deleted from the `@NgModule` and `@Component` public APIs. Any usages can be removed since they weren&#x27;t doing anyting.
+  * `ANALYZE_FOR_ENTRY_COMPONENTS` injection token has been deleted. Any references can be removed.
+- ComponentRef.setInput will only set the input on the
+  component if it is different from the previous value (based on `Object.is`
+  equality). If code relies on the input always being set, it should be
+  updated to copy objects or wrap primitives in order to ensure the input
+  value differs from the previous call to `setInput`.
+- `RendererType2.styles` no longer accepts a nested arrays.
+- The `APP_ID` token value is no longer randomly generated. If you are bootstrapping multiple application on the same page you will need to set to provide the `APP_ID` yourself.
+
+</pre></details><details><summary>实际引用 · angular/adev/src/app/features/update/recommendations.ts_29865_37335#890</summary><pre>      &quot;Angular 9 introduced a global `$localize()` function that needs to be loaded if you depend on Angular&#x27;s internationalization (i18n). Run `ng add @angular/localize` to add the necessary packages and code modifications. Consult the [$localize Global Import Migration guide](https://v9.angular.io/guide/migration-localize) to learn more about the changes.&quot;,
+  },
+  {
+    possibleIn: 900,
+    necessaryAsOf: 1000,
+    level: ApplicationComplexity.Medium,
+    step: &#x27;entryComponents&#x27;,
+    action:
+      &#x27;In your application projects, you can remove `entryComponents` NgModules and any uses of `ANALYZE_FOR_ENTRY_COMPONENTS`. They are no longer required with the Ivy compiler and runtime. You may need to keep these if building a library that will be consumed by a View Engine application.&#x27;,
+  },
+  {
+    possibleIn: 900,
+    necessaryAsOf: 1000,
+    level: ApplicationComplexity.Medium,
+    step: &#x27;testbed-get&#x27;,
+    action:
+</pre></details></article></div><section><h2>1　为什么 Ivy 不再需要该字段</h2><p class="english">`entryComponents` are no longer needed in Angular 16 due to the Ivy compiler.</p><div class="grid"><article class="score" data-row="8"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">答出 Angular 16 已移除该字段，但漏掉此要点要求的 Ivy 原因。两条引用确认删除或可移除，未说明 Ivy；另列的升级指南 #890 才解释该原因。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890</textarea></details></article><article class="score" data-row="11"><h3>回答 B</h3><label>正确<select><option>0</option><option selected>1</option></select></label><label>引用支持<select><option>0</option><option selected>1</option></select></label><textarea rows="5" aria-label="判断依据">明确说 Ivy 不再需要 entryComponents，且公共 API 已删除。变更日志确认删除，升级指南 #890 明确归因于 Ivy 编译器和运行时。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890</textarea></details></article></div><details><summary>补充参考 · angular/CHANGELOG.md_231837_239004#0</summary><pre>(2023-05-03)
+
+[Blog post &quot;Angular v16 is now available&quot;](https://goo.gle/angular-v16).
+
+## Breaking Changes
+###
+- Angular Compatibility Compiler (ngcc) has been removed and as a result Angular View Engine libraries will no longer work
+- Deprecated `EventManager` method `addGlobalEventListener` has been removed as it is not used by Ivy.
+### bazel
+- Several changes to the Angular Package Format (APF)
+  - Removal of FESM2015
+  - Replacing ES2020 with ES2022
+  - Replacing FESM2020 with FESM2022
+- Several changes to the Angular Package Format (APF)
+  - Removal of FESM2015
+  - Replacing ES2020 with ES2022
+  - Replacing FESM2020 with FESM2022
+### common
+- `MockPlatformLocation` is now provided by default in tests.
+  Existing tests may have behaviors which rely on
+  `BrowserPlatformLocation` instead. For example, direct access to the
+  `window.history` in either the test or the component rather than going
+</pre></details><details><summary>补充参考 · angular/adev/src/app/features/update/recommendations.ts_82413_89911#3680</summary><pre>      &#x27;ngTemplateOutletContext has stricter type checking which requires you to declare all the properties in the corresponding object. [Read further](https://github.com/angular/angular/blob/main/CHANGELOG.md#common-1).&#x27;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Medium,
+    step: &#x27;v16 APF&#x27;,
+    action:
+      &#x27;Angular packages no longer include FESM2015 and the distributed ECMScript has been updated from 2020 to 2022.&#x27;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Advanced,
+    step: &#x27;v16 EventManager&#x27;,
+    action:
+      &#x27;The deprecated `EventManager` method `addGlobalEventListener` has been removed as it is not used by Ivy.&#x27;,
+  },
+  {
+    possibleIn: 1600,
+    necessaryAsOf: 1600,
+    level: ApplicationComplexity.Medium,
+    step: &#x27;v16 BrowserTransferStateModule&#x27;,
+    action:
+</pre></details><details><summary>补充参考 · angular/packages/compiler/design/architecture.md_0_2710#0</summary><pre># DESIGN DOC(Ivy): Compiler Architecture
+
+AUTHOR: arick@, chuckj@
+Status: Draft
+
+## Overview
+
+This document details the new architecture of the Angular compiler in a post-Ivy world, as well as the compatibility functionality needed for the ecosystem to gradually migrate to Ivy without breaking changes. This compatibility ensures Ivy and non-Ivy libraries can coexist during the migration period.
+
+### The Ivy Compilation Model
+
+Broadly speaking, The Ivy model is that Angular decorators (`@Injectable`, etc) are compiled to static properties on the classes (`ɵprov`). This operation must take place without global program knowledge, and in most cases only with knowledge of that single decorator.
+
+</pre></details><details><summary>补充参考 · angular/packages/compiler/design/architecture.md_24811_34082#601</summary><pre>Since Ivy code can only be linked against other Ivy code, to build the application all pre-Ivy dependencies from NPM must be converted to Ivy dependencies. This transformation must happen as a precursor to running `ngtsc` on the application, and future compilation and linking operations need to be made against this transformed version of the dependencies.
+
+It is possible to transpile non-Ivy code in the Angular Package Format (v6) into Ivy code, even though the `.js` files no longer contain the decorator information. This works because the Angular Package Format includes `.metadata.json` files for each `.js` file. These metadata files contain information that was present in the Typescript source but was removed during transpilation to Javascript, and this information is sufficient to generate patched `.js` files which add the Ivy static properties to decorated classes.
+
+#### Metadata from APF
+
+</pre></details><details><summary>补充参考 · angular/packages/compiler/design/architecture.md_2710_11628#0</summary><pre> Detailed Design
+
+### Ivy Compilation Model
+
+The overall architecture of `ngtsc` it is a set of transformers that adjust what is emitted by TypeScript for a TypeScript program. Angular transforms both the `.js` files and the `.d.ts` files to reflect the content of Angular decorators that are then erased. This transformation is done file by file with no global knowledge except during the type-checking and for reference inversion discussed below.
+
+For example, the following class declaration:
+
+```ts
+import {Component, Input} from &#x27;@angular/core&#x27;;
+
+@Component({
+  selector: &#x27;greet&#x27;,
+  template: &#x27;&lt;div&gt; Hello, {{name}}! &lt;/div&gt;&#x27;
+})
+export class GreetComponent {
+  @Input() name: string;
+}
+```
+
+will normally be translated into something like this:
+
+</pre></details><details><summary>补充参考 · angular/packages/compiler/design/separate_compilation.md_0_5006#2294</summary><pre>purpose of this document is to define the information that is needed by the
+compiler, and how that information is serialized to be discovered and
+used by subsequent calls to `ngc`.
+
+This document refers to this style of code generation as Ivy (after the code
+name of the project to create it). It would be more consistent to refer to it
+as Renderer3, but that looks too similar to Renderer2.
+
+## Information needed
+
+The information available across compilations in Angular 5 is represented in
+the  compiler by a summary description. For example, components and directives
+are represented by the [`CompileDirectiveSummary`](https://github.com/angular/angular/blob/d3827a0017fd5ff5ac0f6de8a19692ce47bf91b4/packages/compiler/src/compile_metadata.ts#L257).
+The following table shows where this information ends up in an ivy compiled
+class:
+
+### `CompileDirectiveSummary`
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>2　移除旧配置</h2><p class="english">Remove components from `entryComponents` in application projects.</p><div class="grid"><article class="score" data-row="9"><h3>回答 A</h3><label>正确<select><option>0</option><option selected>1</option></select></label><label>引用支持<select><option>0</option><option selected>1</option></select></label><textarea rows="5" aria-label="判断依据">说明旧字段已移除、无需替代，指示更新模块定义，足以表达移除旧配置。变更日志与 v16 升级说明都写明引用可删除。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803</textarea></details></article><article class="score" data-row="12"><h3>回答 B</h3><label>正确<select><option>0</option><option selected>1</option></select></label><label>引用支持<select><option>0</option><option selected>1</option></select></label><textarea rows="5" aria-label="判断依据">说明旧字段从公共 API 移除且无需替代。升级指南直接允许应用项目删除该配置，另有变更日志佐证。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890</textarea></details></article></div><details><summary>补充参考 · angular/packages/compiler/design/architecture.md_24811_34082#601</summary><pre>Since Ivy code can only be linked against other Ivy code, to build the application all pre-Ivy dependencies from NPM must be converted to Ivy dependencies. This transformation must happen as a precursor to running `ngtsc` on the application, and future compilation and linking operations need to be made against this transformed version of the dependencies.
+
+It is possible to transpile non-Ivy code in the Angular Package Format (v6) into Ivy code, even though the `.js` files no longer contain the decorator information. This works because the Angular Package Format includes `.metadata.json` files for each `.js` file. These metadata files contain information that was present in the Typescript source but was removed during transpilation to Javascript, and this information is sufficient to generate patched `.js` files which add the Ivy static properties to decorated classes.
+
+#### Metadata from APF
+
+</pre></details><details><summary>补充参考 · angular/packages/compiler/design/separate_compilation.md_0_5006#4074</summary><pre>| `renderType`        | not used              |
+| `componentFactory`  | not used              |
+
+Only one definition is generated per class. All components are directives so a
+`ɵcmp` contains all the `ɵdir` information. All directives
+are injectable so `ɵcmp` and `ɵdir` contain `ɵprov`
+information.
+
+For `CompilePipeSummary` the table looks like:
+
+#### `CompilePipeSummary`
+
+| field               | destination           |
+|---------------------|-----------------------|
+| `type`              | implicit              |
+| `name`              | `ngModuleScope`       |
+| `pure`              | `ɵpipe`               |
+
+The only pieces of information that are not generated into the definition are
+the directive selector and the pipe name as they go into the module scope.
+
+The information needed to build an `ngModuleScope` needs to be communicated
+from the directive and pipe to the module that declares them.
+
+## Metadata
+
+### Angul</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>3　组件需要补声明时的位置</h2><p class="english">If errors occur, add components to the `declarations` array of the `@NgModule` or standalone component where they are used.</p><div class="grid"><article class="score" data-row="10"><h3>回答 A</h3><label>正确<select><option>0</option><option selected>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">按题中 app.module.ts 的模块场景，回答给出所属模块的 declarations，核心操作正确。仅适用于需补声明的组件，不能重复声明。两条实际引用只支持删除旧配置；另列 FAQ 才支持声明位置。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803 | angular/adev/src/content/guide/ngmodules/faq.md_0_7754#0</textarea></details></article><article class="score" data-row="13"><h3>回答 B</h3><label>正确<select><option>0</option><option selected>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">按题中 app.module.ts 的模块场景，回答给出所属模块的 declarations，核心操作正确。仅适用于需补声明的组件，不能重复声明。两条实际引用只支持删除旧配置；另列 FAQ 才支持声明位置。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890 | angular/adev/src/content/guide/ngmodules/faq.md_0_7754#0</textarea></details></article></div><details><summary>补充参考 · angular/adev/src/content/guide/ngmodules/faq.md_0_7754#0</summary><pre># NgModule FAQ
+
+NgModules help organize an application into cohesive blocks of functionality.
+
+This page answers the questions many developers ask about NgModule design and implementation.
+
+## What classes should I add to the `declarations` array?
+
+Add [declarable](guide/ngmodules/bootstrapping#the-declarations-array) classes —components, directives, and pipes— to a `declarations` list.
+
+Declare these classes in *exactly one* module of the application.
+Declare them in a module if they belong to that particular module.
+
+## What is a `declarable`?
+
+Declarables are the class types —components, directives, and pipes— that you can add to a module&#x27;s `declarations` list.
+They&#x27;re the only classes that you can add to `declarations`.
+
+## What classes should I *not* add to `declarations`?
+
+Add only [declarable](guide/ngmodules/bootstrapping#the-declarations-array) classes to an NgModule&#x27;s `declarations` list.
+
+Do *not* declare the following:
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><footer><button class="primary" onclick="nextUnseen()">前往未核对要点</button></footer></div><div class="page" hidden><h2>滚动偏移设置　<small>fs-angular-77498094</small></h2><p>检查引用中的实际调用，再看回答有没有给出这一做法。仅检索到代码不等于已经作答。</p><details open><summary>原问题</summary><pre>`scrollOffset` option isn&#x27;t available in Angular 17&#x27;s new `bootstrapApplication` function
+I am unable to add a scrollOffset option to my Angular 17 bootstrap config.
+Before Angular 17, you&#x27;d have an app module that imports a routing module as such:
+import { NgModule } from &#x27;@angular/core&#x27;;
+import { PreloadAllModules, RouterModule, Routes } from &#x27;@angular/router&#x27;;
+
+const routes: Routes = [
+  {
+    path: &#x27;&#x27;,
+    component: HomeComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    RouterModule.forRoot(routes, {
+      initialNavigation: &#x27;enabledBlocking&#x27;,
+      scrollPositionRestoration: &#x27;enabled&#x27;,
+      anchorScrolling: &#x27;enabled&#x27;,
+      scrollOffset: [0, 100],
+      preloadingStrategy: PreloadAllModules,
+    }),
+  ],
+  exports: [RouterModule]
+})
+export class AppRoutingModule { }
+
+In Angular 17, you now pass a config object to the bootstrapApplication function, and I am unable to find a way to add the scrollOffset config as before (see above):
+// main.ts
+
+import { bootstrapApplication } from &#x27;@angular/platform-browser&#x27;;
+import { appConfig } from &#x27;./app/app.config&#x27;;
+import { AppComponent } from &#x27;./app/app.component&#x27;;
+
+bootstrapApplication(AppComponent, appConfig)
+  .catch((err) =&gt; console.error(err));
+
+// app.config.ts
+import { ApplicationConfig } from &#x27;@angular/core&#x27;;
+import { withInMemoryScrolling } from &#x27;@angular/router&#x27;;
+import { routes } from &#x27;./app.routes&#x27;;
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(
+      routes,
+      withInMemoryScrolling({
+        scrollPositionRestoration: &#x27;enabled&#x27;,
+        anchorScrolling: &#x27;enabled&#x27;,
+      }),
+      // Where can I put my scrollOffset???
+    ),
+  ],
+};</pre></details><div class="panel"><article><h3>A 与 B 回答及引用相同</h3><p>The `scrollOffset` option is not available in `withInMemoryScrolling()` in Angular 17. It was removed from `RouterModule.forRoot()` and is not supported in standalone `bootstrapApplication`. This feature is currently unresolved in the new setup.</p><details><summary>实际引用 · angular/packages/router/src/provide_router.ts_0_8777#5166</summary><pre>/**
+ * Enables customizable scrolling behavior for router navigations.
+ *
+ * @usageNotes
+ *
+ * Basic example of how you can enable scrolling feature:
+ * ```
+ * const appRoutes: Routes = [];
+ * bootstrapApplication(AppComponent,
+ *   {
+ *     providers: [
+ *       provideRouter(appRoutes, withInMemoryScrolling())
+ *     ]
+ *   }
+ * );
+ * ```
+ *
+ * @see {@link provideRouter}
+ * @see {@link ViewportScroller}
+ *
+ * @publicApi
+ * @param options Set of configuration parameters to customize scrolling behavior, see
+ *     `InMemoryScrollingOptions` for additional information.
+ * @returns A set of providers for use with `provideRouter`.
+ */
+export function withInMemoryScrolling(
+  options: InMemoryScrollingOptions = {},
+): InMemoryScrollingFeature {
+  const providers = [
+    {
+      provide: ROUTER_SCROLLER,
+      useFactory: () =&gt; {
+        const viewportScroller = inject(ViewportScroller);
+        const zone = inject(NgZone);
+</pre></details><details><summary>实际引用 · angular/packages/router/src/router_module.ts_0_8886#6544</summary><pre>/**
+ * For internal use by `RouterModule` only. Note that this differs from `withInMemoryRouterScroller`
+ * because it reads from the `ExtraOptions` which should not be used in the standalone world.
+ */
+export function provideRouterScroller(): Provider {
+  return {
+    provide: ROUTER_SCROLLER,
+    useFactory: () =&gt; {
+      const viewportScroller = inject(ViewportScroller);
+      const zone = inject(NgZone);
+      const config: ExtraOptions = inject(ROUTER_CONFIGURATION);
+      const transitions = inject(NavigationTransitions);
+      const urlSerializer = inject(UrlSerializer);
+      if (config.scrollOffset) {
+        viewportScroller.setOffset(config.scrollOffset);
+      }
+      return new RouterScroller(urlSerializer, transitions, viewportScroller, zone, config);
+    },
+  };
+}
+
+</pre></details></article></div><section><h2>1　独立 API 缺少选项的原因</h2><p class="english">The `scrollOffset` option was removed in Angular 17&#x27;s standalone API because it duplicates functionality available in `ViewportScroller`.</p><div class="grid"><article class="score" data-row="14"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">只说明新接口不提供该选项，未解释与 ViewportScroller 的功能重合，还称旧 forRoot 路径已删除。所引模块源码仍读取 config.scrollOffset 并转交 setOffset，不能支持该断言。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/packages/router/src/provide_router.ts_0_8777#5166 | angular/packages/router/src/router_module.ts_0_8886#6544</textarea></details></article><article class="score" data-row="16"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">只说明新接口不提供该选项，未解释与 ViewportScroller 的功能重合，还称旧 forRoot 路径已删除。所引模块源码仍读取 config.scrollOffset 并转交 setOffset，不能支持该断言。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/packages/router/src/provide_router.ts_0_8777#5166 | angular/packages/router/src/router_module.ts_0_8886#6544</textarea></details></article></div><details><summary>补充参考 · angular/packages/common/src/viewport_scroller.ts_0_6865#0</summary><pre>/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.dev/license
+ */
+
+import {inject, PLATFORM_ID, ɵɵdefineInjectable} from &#x27;@angular/core&#x27;;
+
+import {DOCUMENT} from &#x27;./dom_tokens&#x27;;
+import {isPlatformBrowser} from &#x27;./platform_id&#x27;;
+
+/**
+ * Defines a scroll position manager. Implemented by `BrowserViewportScroller`.
+ *
+ * @publicApi
+ */
+export abstract class ViewportScroller {
+  // De-sugared tree-shakable injection
+  // See #23917
+  /** @nocollapse */
+  static ɵprov = /** @pureOrBreakMyCode */ /* @__PURE__ */ ɵɵdefineInjectable({
+    token: ViewportScroller,
+    providedIn: &#x27;root&#x27;,
+    factory: () =&gt;
+      isPlatformBrowser(inject(PLATFORM_ID))
+        ? new BrowserViewportScroller(inject(DOCUMENT), window)
+        : new NullViewportScroller(),
+  });
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>2　用 ViewportScroller.setOffset 设置偏移</h2><p class="english">Use `ViewportScroller.setOffset()` to set the scroll offset in Angular 17.</p><div class="grid"><article class="score" data-row="15"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答称问题尚未解决，遗漏 ViewportScroller.setOffset()。引用源码恰有 viewportScroller.setOffset(config.scrollOffset)，但回答没有提出这个做法，按遗漏两项均记零。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/packages/router/src/router_module.ts_0_8886#6544 | angular/packages/common/src/viewport_scroller.ts_0_6865#894</textarea></details></article><article class="score" data-row="17"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答称问题尚未解决，遗漏 ViewportScroller.setOffset()。引用源码恰有 viewportScroller.setOffset(config.scrollOffset)，但回答没有提出这个做法，按遗漏两项均记零。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/packages/router/src/router_module.ts_0_8886#6544 | angular/packages/common/src/viewport_scroller.ts_0_6865#894</textarea></details></article></div><details><summary>补充参考 · angular/packages/common/src/viewport_scroller.ts_0_6865#894</summary><pre>  /**
+   * Configures the top offset used when scrolling to an anchor.
+   * @param offset A position in screen coordinates (a tuple with x and y values)
+   * or a function that returns the top offset position.
+   *
+   */
+  abstract setOffset(offset: [number, number] | (() =&gt; [number, number])): void;
+
+  /**
+   * Retrieves the current scroll position.
+   * @returns A position in screen coordinates (a tuple with x and y values).
+   */
+  abstract getScrollPosition(): [number, number];
+
+  /**
+   * Scrolls to a specified position.
+   * @param position A position in screen coordinates (a tuple with x and y values).
+   */
+  abstract scrollToPosition(position: [number, number]): void;
+
+  /**
+   * Scrolls to an anchor element.
+   * @param anchor The ID of the anchor element.
+   */
+  abstract scrollToAnchor(anchor: string): void;
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><footer><button class="primary" onclick="nextUnseen()">前往未核对要点</button></footer></div><div class="page" hidden><h2>异步读取本地存储　<small>fs-angular-77952258</small></h2><p>题中存储键的写法确实可疑。评分仍围绕 Promise、消费异步结果、处理空值三项。</p><details open><summary>原问题</summary><pre>Storage Service stores in localStorage but fails to retrieve it
+I have an Angular service that successfully stores the key and value but fails to retrieve it.  Below is the code:
+import { Injectable } from &#x27;@angular/core&#x27;;
+
+@Injectable({
+  providedIn: &#x27;root&#x27;
+})
+
+export class StorageService {
+  constructor() {}
+
+  // Store the value - (Note: This code works fine.  The key is userData and it stores an array of user credentials as value )
+
+  async store(storageKey: string, value: any) {
+    localStorage.setItem(&#x27;key&#x27;, storageKey);
+    localStorage.setItem(&#x27;value&#x27;, value);
+  }
+  
+  // Get the value - Here I provide the userData as key but I get a null value.  If put key in &quot;key&quot; then I get an error.  I have verified with console.log(key) that accurate key is passed to retrieve the value.
+
+  async get(key: string) {
+    const ret = localStorage.getItem(key);
+    return JSON.parse(ret);
+  } 
+}</pre></details><div class="panel grid"><article><h3>回答 A</h3><p>The service correctly stores data but fails to retrieve it due to missing error handling and improper key usage. The `LocalStorage` wrapper in Angular handles failures gracefully, but the service should use the correct key. Unresolved: key mismatch or browser restrictions may persist.</p><details><summary>实际引用 · angular/adev/shared-docs/providers/local-storage.ts_0_1596#0</summary><pre>/*!
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.dev/license
+ */
+
+import {isPlatformBrowser} from &#x27;@angular/common&#x27;;
+import {InjectionToken, PLATFORM_ID, inject} from &#x27;@angular/core&#x27;;
+
+export const LOCAL_STORAGE = new InjectionToken&lt;Storage | null&gt;(&#x27;LOCAL_STORAGE&#x27;, {
+  providedIn: &#x27;root&#x27;,
+  factory: () =&gt; getStorage(inject(PLATFORM_ID)),
+});
+
+const getStorage = (platformId: Object): Storage | null =&gt; {
+  // Prerendering: localStorage is undefined for prerender build
+  return isPlatformBrowser(platformId) ? new LocalStorage() : null;
+};
+
+</pre></details><details><summary>实际引用 · angular/adev/shared-docs/providers/local-storage.ts_0_1596#681</summary><pre>/**
+ * LocalStorage is wrapper class for localStorage, operations can fail due to various reasons,
+ * such as browser restrictions or storage limits being exceeded. A wrapper is providing error handling.
+ */
+class LocalStorage implements Storage {
+  get length(): number {
+    try {
+      return localStorage.length;
+    } catch {
+      return 0;
+    }
+  }
+
+  clear(): void {
+    try {
+      localStorage.clear();
+    } catch {}
+  }
+
+  getItem(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  key(index: number): string | null {
+    try {
+      return localStorage.key(index);
+    } catch {
+      return null;
+    }
+  }
+
+  removeItem(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  }
+
+  setItem(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+}
+</pre></details></article><article><h3>回答 B</h3><p>The service correctly stores data but fails to retrieve it due to improper key handling. The `get` method should use the provided key directly, not hardcoded keys. The `LocalStorage` wrapper handles errors gracefully, so failures may stem from invalid keys or browser restrictions. Unresolved: exact error cause without debugging.</p><details><summary>实际引用 · angular/adev/shared-docs/providers/local-storage.ts_0_1596#0</summary><pre>/*!
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.dev/license
+ */
+
+import {isPlatformBrowser} from &#x27;@angular/common&#x27;;
+import {InjectionToken, PLATFORM_ID, inject} from &#x27;@angular/core&#x27;;
+
+export const LOCAL_STORAGE = new InjectionToken&lt;Storage | null&gt;(&#x27;LOCAL_STORAGE&#x27;, {
+  providedIn: &#x27;root&#x27;,
+  factory: () =&gt; getStorage(inject(PLATFORM_ID)),
+});
+
+const getStorage = (platformId: Object): Storage | null =&gt; {
+  // Prerendering: localStorage is undefined for prerender build
+  return isPlatformBrowser(platformId) ? new LocalStorage() : null;
+};
+
+</pre></details><details><summary>实际引用 · angular/adev/shared-docs/providers/local-storage.ts_0_1596#681</summary><pre>/**
+ * LocalStorage is wrapper class for localStorage, operations can fail due to various reasons,
+ * such as browser restrictions or storage limits being exceeded. A wrapper is providing error handling.
+ */
+class LocalStorage implements Storage {
+  get length(): number {
+    try {
+      return localStorage.length;
+    } catch {
+      return 0;
+    }
+  }
+
+  clear(): void {
+    try {
+      localStorage.clear();
+    } catch {}
+  }
+
+  getItem(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  key(index: number): string | null {
+    try {
+      return localStorage.key(index);
+    } catch {
+      return null;
+    }
+  }
+
+  removeItem(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  }
+
+  setItem(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+}
+</pre></details></article></div><section><h2>1　get 返回 Promise</h2><p class="english">The `get` function should return a promise, indicating asynchronous operation.</p><div class="grid"><article class="score" data-row="18"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">只讨论错误处理和键名，未说明题中 async get 返回 Promise。引用展示同步 getItem 的 string 或 null 返回值，无法证明服务方法的异步返回类型。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</textarea></details></article><article class="score" data-row="21"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">回答聚焦键名，未区分 async get 的 Promise 与底层同步 getItem 的返回值。引用只展示后者。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</textarea></details></article></div><details><summary>补充参考 · TypeScript/tests/baselines/reference/asyncFunctionReturnType.types_13907_14734#0</summary><pre>    return Promise.resolve&lt;TObj[K]&gt;(obj[key]);
+&gt;Promise.resolve&lt;TObj[K]&gt;(obj[key]) : Promise&lt;Awaited&lt;TObj[K]&gt;&gt;
+&gt;                                   : ^^^^^^^^^^^^^^^^^^^^^^^^^
+&gt;Promise.resolve : { (): Promise&lt;void&gt;; &lt;T&gt;(value: T): Promise&lt;Awaited&lt;T&gt;&gt;; &lt;T&gt;(value: T | PromiseLike&lt;T&gt;): Promise&lt;Awaited&lt;T&gt;&gt;; }
+&gt;                : ^^^^^^             ^^^ ^^     ^^ ^^^                   ^^^ ^^     ^^                  ^^^                   ^^^
+&gt;Promise : PromiseConstructor
+&gt;        : ^^^^^^^^^^^^^^^^^^
+&gt;resolve : { (): Promise&lt;void&gt;; &lt;T&gt;(value: T): Promise&lt;Awaited&lt;T&gt;&gt;; &lt;T&gt;(value: T | PromiseLike&lt;T&gt;): Promise&lt;Awaited&lt;T&gt;&gt;; }
+&gt;        : ^^^^^^             ^^^ ^^     ^^ ^^^                   ^^^ ^^     ^^                  ^^^                   ^^^
+&gt;obj[key] : TObj[K]
+&gt;         : ^^^^^^^
+&gt;obj : TObj
+&gt;    : ^^^^
+&gt;key : K
+&gt;    : ^
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</summary><pre>// ==ORIGINAL==
+
+function /*[#|*/f/*|]*/(): Promise&lt;void&gt;{
+    const result = getResult();
+    return fetch(&#x27;https://typescriptlang.org&#x27;).then(([result]) =&gt; { console.log(result) });
+}
+// ==ASYNC FUNCTION::Convert to async function==
+
+async function f(): Promise&lt;void&gt;{
+    const result = getResult();
+    const [result_1] = await fetch(&#x27;https://typescriptlang.org&#x27;);
+    console.log(result_1);
+}</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_catchTypeArgument1.ts_0_708#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function /*[#|*/get/*|]*/() {
+    return Promise
+        .resolve&lt;APIResponse&lt;{ email: string }&gt;&gt;({ success: true, data: { email: &quot;&quot; } })
+        .catch&lt;APIResponse&lt;{ email: string }&gt;&gt;(() =&gt; ({ success: false }));
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+async function get() {
+    try {
+        return await Promise
+            .resolve&lt;APIResponse&lt;{ email: string; }&gt;&gt;({ success: true, data: { email: &quot;&quot; } });
+    } catch {
+        const result: APIResponse&lt;{ email: string; }&gt; = ({ success: false });
+        return result;
+    }
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_objectBindingPatternRename.ts_0_408#0</summary><pre>// ==ORIGINAL==
+
+function /*[#|*/f/*|]*/(): Promise&lt;void&gt;{
+    const result = getResult();
+    return fetch(&#x27;https://typescriptlang.org&#x27;).then(({ result }) =&gt; { console.log(result) });
+}
+// ==ASYNC FUNCTION::Convert to async function==
+
+async function f(): Promise&lt;void&gt;{
+    const result = getResult();
+    const { result: result_1 } = await fetch(&#x27;https://typescriptlang.org&#x27;);
+    console.log(result_1);
+}</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument1.ts_0_721#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(wrapResponse);
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const response = await Promise.resolve(undefined!);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(response);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument2.ts_0_715#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(d =&gt; wrapResponse(d));
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const d = await Promise.resolve(undefined!);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(d);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument3.ts_0_783#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(d =&gt; {
+        console.log(d);
+        return wrapResponse(d);
+    });
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const d = await Promise.resolve(undefined!);
+    console.log(d);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(d);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/implicitAnyGenericTypeInference.types_5951_7661#943</summary><pre>&gt;        : ^^^^^^^^^^^^^^^^^^
+&gt;resolve : { (): Promise&lt;void&gt;; &lt;T&gt;(value: T): Promise&lt;Awaited&lt;T&gt;&gt;; &lt;T&gt;(value: T | PromiseLike&lt;T&gt;): Promise&lt;Awaited&lt;T&gt;&gt;; }
+&gt;        : ^^^^^^             ^^^ ^^     ^^ ^^^                   ^^^ ^^     ^^                  ^^^                   ^^^
+&gt;then : &lt;TResult1 = void, TResult2 = never&gt;(onfulfilled?: (value: void) =&gt; TResult1 | PromiseLike&lt;TResult1&gt;, onrejected?: (reason: any) =&gt; TResult2 | PromiseLike&lt;TResult2&gt;) =&gt; Promise&lt;TResult1 | TResult2&gt;
+&gt;     : ^        ^^^^^^^^^        ^^^^^^^^^^           ^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^          ^^^^      ^^   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&gt;v =&gt; null : (v: void) =&gt; any
+&gt;          : ^ ^^^^^^^^^^^^^^
+&gt;v : void
+&gt;  : ^^^^
+
+</pre></details><details><summary>补充参考 · TypeScript/tests/cases/compiler/promiseEmptyTupleNoException.ts_0_100#0</summary><pre>// @target: es2017
+export async function get(): Promise&lt;[]&gt; {
+  let emails = [];
+  return emails;
+}
+</pre></details><details><summary>补充参考 · angular-cli/packages/angular/build/src/tools/esbuild/cache.ts_0_4022#2470</summary><pre>    if (value === undefined) {
+      value = await creator();
+      await this.store.set(namespacedKey, value);
+    }
+
+    return value;
+  }
+
+  /**
+   * Gets the value associated with a provided key if available.
+   * @param key A key associated with the value.
+   * @returns A value associated with the provided key if present. Otherwise, `undefined`.
+   */
+  async get(key: string): Promise&lt;V | undefined&gt; {
+    const value = await this.store.get(this.withNamespace(key));
+
+    return value;
+  }
+
+  /**
+   * Puts a value in the cache and associates it with the provided key.
+   * If the key is already present, the value is updated instead.
+   * @param key A key associated with the value.
+   * @param value A value to put in the cache.
+   */
+  async put(key: string, value: V): Promise&lt;void&gt; {
+    await this.store.set(this.withNamespace(key), value);
+  }
+}
+
+</pre></details><details><summary>补充参考 · angular-cli/packages/angular/build/src/tools/esbuild/lmdb-cache-store.ts_0_1323#0</summary><pre>/**
+ * @license
+ * Copyright Google LLC All Rights Reserved.
+ *
+ * Use of this source code is governed by an MIT-style license that can be
+ * found in the LICENSE file at https://angular.dev/license
+ */
+
+import { RootDatabase, open } from &#x27;lmdb&#x27;;
+import { Cache, CacheStore } from &#x27;./cache&#x27;;
+
+export class LmbdCacheStore implements CacheStore&lt;unknown&gt; {
+  readonly #cacheFileUrl;
+  #db: RootDatabase | undefined;
+
+  constructor(readonly cachePath: string) {
+    this.#cacheFileUrl = cachePath;
+  }
+
+  #ensureCacheFile(): RootDatabase {
+    this.#db ??= open({
+      path: this.#cacheFileUrl,
+      compression: true,
+    });
+
+    return this.#db;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async get(key: string): Promise&lt;any&gt; {
+    const db = this.#ensureCacheFile();
+    const value = db.get(key);
+
+    return value;
+  }
+
+  has(key: string): boolean {
+    return this.#ensureCacheFile().doesExist(key);
+  }
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>2　用 .then 等方式处理异步结果</h2><p class="english">Use `.then` to handle the asynchronous result of the `get` function.</p><div class="grid"><article class="score" data-row="19"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未给出 .then 或等价的等待异步结果的调用方式。引用是同步读取与异常捕获，另列 TypeScript 参考示例才演示 .then 和 await。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</textarea></details></article><article class="score" data-row="22"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">未给出 .then 或等价的等待异步结果的调用方式。引用是同步读取与异常捕获，另列 TypeScript 参考示例才演示 .then 和 await。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</textarea></details></article></div><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0</summary><pre>// ==ORIGINAL==
+
+function /*[#|*/f/*|]*/(): Promise&lt;void&gt;{
+    const result = getResult();
+    return fetch(&#x27;https://typescriptlang.org&#x27;).then(([result]) =&gt; { console.log(result) });
+}
+// ==ASYNC FUNCTION::Convert to async function==
+
+async function f(): Promise&lt;void&gt;{
+    const result = getResult();
+    const [result_1] = await fetch(&#x27;https://typescriptlang.org&#x27;);
+    console.log(result_1);
+}</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_catchTypeArgument1.ts_0_708#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function /*[#|*/get/*|]*/() {
+    return Promise
+        .resolve&lt;APIResponse&lt;{ email: string }&gt;&gt;({ success: true, data: { email: &quot;&quot; } })
+        .catch&lt;APIResponse&lt;{ email: string }&gt;&gt;(() =&gt; ({ success: false }));
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+async function get() {
+    try {
+        return await Promise
+            .resolve&lt;APIResponse&lt;{ email: string; }&gt;&gt;({ success: true, data: { email: &quot;&quot; } });
+    } catch {
+        const result: APIResponse&lt;{ email: string; }&gt; = ({ success: false });
+        return result;
+    }
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_objectBindingPatternRename.ts_0_408#0</summary><pre>// ==ORIGINAL==
+
+function /*[#|*/f/*|]*/(): Promise&lt;void&gt;{
+    const result = getResult();
+    return fetch(&#x27;https://typescriptlang.org&#x27;).then(({ result }) =&gt; { console.log(result) });
+}
+// ==ASYNC FUNCTION::Convert to async function==
+
+async function f(): Promise&lt;void&gt;{
+    const result = getResult();
+    const { result: result_1 } = await fetch(&#x27;https://typescriptlang.org&#x27;);
+    console.log(result_1);
+}</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument1.ts_0_721#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(wrapResponse);
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const response = await Promise.resolve(undefined!);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(response);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument2.ts_0_715#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(d =&gt; wrapResponse(d));
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const d = await Promise.resolve(undefined!);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(d);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_thenTypeArgument3.ts_0_783#0</summary><pre>// ==ORIGINAL==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+function /*[#|*/get/*|]*/() {
+    return Promise.resolve(undefined!).then&lt;APIResponse&lt;{ email: string }&gt;&gt;(d =&gt; {
+        console.log(d);
+        return wrapResponse(d);
+    });
+}
+
+// ==ASYNC FUNCTION::Convert to async function==
+
+type APIResponse&lt;T&gt; = { success: true, data: T } | { success: false };
+
+function wrapResponse&lt;T&gt;(response: T): APIResponse&lt;T&gt; {
+    return { success: true, data: response };
+}
+
+async function get() {
+    const d = await Promise.resolve(undefined!);
+    console.log(d);
+    const result: APIResponse&lt;{ email: string; }&gt; = wrapResponse(d);
+    return result;
+}
+</pre></details><details><summary>补充参考 · TypeScript/tests/baselines/reference/implicitAnyGenericTypeInference.types_5951_7661#943</summary><pre>&gt;        : ^^^^^^^^^^^^^^^^^^
+&gt;resolve : { (): Promise&lt;void&gt;; &lt;T&gt;(value: T): Promise&lt;Awaited&lt;T&gt;&gt;; &lt;T&gt;(value: T | PromiseLike&lt;T&gt;): Promise&lt;Awaited&lt;T&gt;&gt;; }
+&gt;        : ^^^^^^             ^^^ ^^     ^^ ^^^                   ^^^ ^^     ^^                  ^^^                   ^^^
+&gt;then : &lt;TResult1 = void, TResult2 = never&gt;(onfulfilled?: (value: void) =&gt; TResult1 | PromiseLike&lt;TResult1&gt;, onrejected?: (reason: any) =&gt; TResult2 | PromiseLike&lt;TResult2&gt;) =&gt; Promise&lt;TResult1 | TResult2&gt;
+&gt;     : ^        ^^^^^^^^^        ^^^^^^^^^^           ^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^          ^^^^      ^^   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&gt;v =&gt; null : (v: void) =&gt; any
+&gt;          : ^ ^^^^^^^^^^^^^^
+&gt;v : void
+&gt;  : ^^^^
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><section><h2>3　分别处理空值和有效值</h2><p class="english">Implement logic to check if the retrieved value is not `null` and handle both cases (value is `null` or not).</p><div class="grid"><article class="score" data-row="20"><h3>回答 A</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">泛称缺少错误处理，没有分别说明取到值和返回 null 时的处理。引文只展示读取异常时返回 null，未给出调用方分支。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/indexedAccessAndNullableNarrowing.types_0_5809#4619</textarea></details></article><article class="score" data-row="23"><h3>回答 B</h3><label>正确<select><option selected>0</option><option>1</option></select></label><label>引用支持<select><option selected>0</option><option>1</option></select></label><textarea rows="5" aria-label="判断依据">提到错误键名和浏览器限制，未给出非空检查与两种分支。引文中的平台判断和异常时返回 null 都不能替代调用方对结果的判断。</textarea><details><summary>核验片段 ID</summary><textarea rows="4" aria-label="原文片段 ID">angular/adev/shared-docs/providers/local-storage.ts_0_1596#0 | angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/indexedAccessAndNullableNarrowing.types_0_5809#4619</textarea></details></article></div><details><summary>补充参考 · TypeScript/tests/baselines/reference/indexedAccessAndNullableNarrowing.types_0_5809#4619</summary><pre>    store.setState(key, value);
+&gt;store.setState(key, value) : void
+&gt;                           : ^^^^
+&gt;store.setState : &lt;K_1 extends keyof S&gt;(key: K_1, value: S[K_1]) =&gt; void
+&gt;               : ^^^^^^^^^^^^^^^^^^^^^^   ^^^^^^^     ^^^^^^^^^^^^^    
+&gt;store : Store&lt;S&gt;
+&gt;      : ^^^^^^^^
+&gt;setState : &lt;K_1 extends keyof S&gt;(key: K_1, value: S[K_1]) =&gt; void
+&gt;         : ^^^^^^^^^^^^^^^^^^^^^^   ^^^^^^^     ^^^^^^^^^^^^^    
+&gt;key : K
+&gt;    : ^
+&gt;value : P[K] &amp; ({} | null)
+&gt;      : ^^^^^^^^^^^^^^^^^^
+
+    if (value === undefined) return;
+&gt;value === undefined : boolean
+&gt;                    : ^^^^^^^
+&gt;value : P[K] &amp; ({} | null)
+&gt;      : ^^^^^^^^^^^^^^^^^^
+&gt;undefined : undefined
+&gt;          : ^^^^^^^^^
+
+</pre></details><label class="check"><input type="checkbox">我已核对本要点的两份回答和引用</label></section><footer><button class="primary" onclick="nextUnseen()">前往未核对要点</button></footer></div></main><script>const data=[["题号", "要点", "回答代号", "正确_0或1", "引用支持_0或1", "原文片段ID", "判断依据"], ["fs-angular-76186753", "1. Signals in Angular are currently in a developer preview stage, with potential for breaking changes in the APIs.", "A", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611", "未说明预览状态及破坏性变更风险。所引路线图称 Signals 库在 v17 已结束预览，v18 仍在预览的是部分 API。通用发布政策不能确定提问时的版本。"], ["fs-angular-76186753", "2. Signals are currently tied to the existing change detection mechanisms, offering no current performance advantages.", "A", "0", "0", "angular/adev/src/content/guide/signals/overview.md_0_7975#3948 | angular/packages/core/primitives/signals/README.md_0_7977#3261", "回答先肯定性能收益，再称 Zone 下优势有限，未给出题设所要求的当前无性能优势结论。引文描述依赖跟踪与下次检测时更新，未比较性能。"], ["fs-angular-76186753", "3. Future performance improvements are expected with the full implementation of signal-based components.", "A", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/roadmap.md_0_7060#866", "回答提到未来完整支持信号式检测，未说完整实现后预计会提速。所引路线图只承诺更深入集成，不能把开发计划等同于性能预期。"], ["fs-angular-76186753", "4. It is not advisable to implement signals in enterprise applications at this stage due to their instability and lack of performance benefits.", "A", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611", "未给企业应用采用建议。所引路线图没有企业部署结论，参考发布政策也仅建议团队自行权衡预览 API 的风险。"], ["fs-angular-76186753", "1. Signals in Angular are currently in a developer preview stage, with potential for breaking changes in the APIs.", "B", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611", "未说明预览状态及破坏性变更风险。所引路线图称 Signals 库在 v17 已结束预览，v18 仍在预览的是部分 API。通用发布政策不能确定提问时的版本。"], ["fs-angular-76186753", "2. Signals are currently tied to the existing change detection mechanisms, offering no current performance advantages.", "B", "0", "0", "angular/adev/src/content/guide/signals/overview.md_0_7975#3948 | angular/packages/core/primitives/signals/README.md_0_7977#3261", "回答先肯定性能收益，再称 Zone 下优势有限，未给出题设所要求的当前无性能优势结论。引文描述依赖跟踪与下次检测时更新，未比较性能。"], ["fs-angular-76186753", "3. Future performance improvements are expected with the full implementation of signal-based components.", "B", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/roadmap.md_0_7060#866", "回答提到未来完整支持信号式检测，未说完整实现后预计会提速。所引路线图只承诺更深入集成，不能把开发计划等同于性能预期。"], ["fs-angular-76186753", "4. It is not advisable to implement signals in enterprise applications at this stage due to their instability and lack of performance benefits.", "B", "0", "0", "angular/adev/src/content/reference/roadmap.md_0_7060#2308 | angular/adev/src/content/reference/releases.md_9019_12966#2611", "未给企业应用采用建议。所引路线图没有企业部署结论，参考发布政策也仅建议团队自行权衡预览 API 的风险。"], ["fs-angular-77057726", "1. `entryComponents` are no longer needed in Angular 16 due to the Ivy compiler.", "A", "0", "0", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890", "答出 Angular 16 已移除该字段，但漏掉此要点要求的 Ivy 原因。两条引用确认删除或可移除，未说明 Ivy；另列的升级指南 #890 才解释该原因。"], ["fs-angular-77057726", "2. Remove components from `entryComponents` in application projects.", "A", "1", "1", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803", "说明旧字段已移除、无需替代，指示更新模块定义，足以表达移除旧配置。变更日志与 v16 升级说明都写明引用可删除。"], ["fs-angular-77057726", "3. If errors occur, add components to the `declarations` array of the `@NgModule` or standalone component where they are used.", "A", "1", "0", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_82413_89911#2803 | angular/adev/src/content/guide/ngmodules/faq.md_0_7754#0", "按题中 app.module.ts 的模块场景，回答给出所属模块的 declarations，核心操作正确。仅适用于需补声明的组件，不能重复声明。两条实际引用只支持删除旧配置；另列 FAQ 才支持声明位置。"], ["fs-angular-77057726", "1. `entryComponents` are no longer needed in Angular 16 due to the Ivy compiler.", "B", "1", "1", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890", "明确说 Ivy 不再需要 entryComponents，且公共 API 已删除。变更日志确认删除，升级指南 #890 明确归因于 Ivy 编译器和运行时。"], ["fs-angular-77057726", "2. Remove components from `entryComponents` in application projects.", "B", "1", "1", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890", "说明旧字段从公共 API 移除且无需替代。升级指南直接允许应用项目删除该配置，另有变更日志佐证。"], ["fs-angular-77057726", "3. If errors occur, add components to the `declarations` array of the `@NgModule` or standalone component where they are used.", "B", "1", "0", "angular/CHANGELOG.md_231837_239004#2912 | angular/adev/src/app/features/update/recommendations.ts_29865_37335#890 | angular/adev/src/content/guide/ngmodules/faq.md_0_7754#0", "按题中 app.module.ts 的模块场景，回答给出所属模块的 declarations，核心操作正确。仅适用于需补声明的组件，不能重复声明。两条实际引用只支持删除旧配置；另列 FAQ 才支持声明位置。"], ["fs-angular-77498094", "1. The `scrollOffset` option was removed in Angular 17's standalone API because it duplicates functionality available in `ViewportScroller`.", "A", "0", "0", "angular/packages/router/src/provide_router.ts_0_8777#5166 | angular/packages/router/src/router_module.ts_0_8886#6544", "只说明新接口不提供该选项，未解释与 ViewportScroller 的功能重合，还称旧 forRoot 路径已删除。所引模块源码仍读取 config.scrollOffset 并转交 setOffset，不能支持该断言。"], ["fs-angular-77498094", "2. Use `ViewportScroller.setOffset()` to set the scroll offset in Angular 17.", "A", "0", "0", "angular/packages/router/src/router_module.ts_0_8886#6544 | angular/packages/common/src/viewport_scroller.ts_0_6865#894", "回答称问题尚未解决，遗漏 ViewportScroller.setOffset()。引用源码恰有 viewportScroller.setOffset(config.scrollOffset)，但回答没有提出这个做法，按遗漏两项均记零。"], ["fs-angular-77498094", "1. The `scrollOffset` option was removed in Angular 17's standalone API because it duplicates functionality available in `ViewportScroller`.", "B", "0", "0", "angular/packages/router/src/provide_router.ts_0_8777#5166 | angular/packages/router/src/router_module.ts_0_8886#6544", "只说明新接口不提供该选项，未解释与 ViewportScroller 的功能重合，还称旧 forRoot 路径已删除。所引模块源码仍读取 config.scrollOffset 并转交 setOffset，不能支持该断言。"], ["fs-angular-77498094", "2. Use `ViewportScroller.setOffset()` to set the scroll offset in Angular 17.", "B", "0", "0", "angular/packages/router/src/router_module.ts_0_8886#6544 | angular/packages/common/src/viewport_scroller.ts_0_6865#894", "回答称问题尚未解决，遗漏 ViewportScroller.setOffset()。引用源码恰有 viewportScroller.setOffset(config.scrollOffset)，但回答没有提出这个做法，按遗漏两项均记零。"], ["fs-angular-77952258", "1. The `get` function should return a promise, indicating asynchronous operation.", "A", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0", "只讨论错误处理和键名，未说明题中 async get 返回 Promise。引用展示同步 getItem 的 string 或 null 返回值，无法证明服务方法的异步返回类型。"], ["fs-angular-77952258", "2. Use `.then` to handle the asynchronous result of the `get` function.", "A", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0", "未给出 .then 或等价的等待异步结果的调用方式。引用是同步读取与异常捕获，另列 TypeScript 参考示例才演示 .then 和 await。"], ["fs-angular-77952258", "3. Implement logic to check if the retrieved value is not `null` and handle both cases (value is `null` or not).", "A", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/indexedAccessAndNullableNarrowing.types_0_5809#4619", "泛称缺少错误处理，没有分别说明取到值和返回 null 时的处理。引文只展示读取异常时返回 null，未给出调用方分支。"], ["fs-angular-77952258", "1. The `get` function should return a promise, indicating asynchronous operation.", "B", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0", "回答聚焦键名，未区分 async get 的 Promise 与底层同步 getItem 的返回值。引用只展示后者。"], ["fs-angular-77952258", "2. Use `.then` to handle the asynchronous result of the `get` function.", "B", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/convertToAsyncFunction/convertToAsyncFunction_arrayBindingPatternRename.ts_0_396#0", "未给出 .then 或等价的等待异步结果的调用方式。引用是同步读取与异常捕获，另列 TypeScript 参考示例才演示 .then 和 await。"], ["fs-angular-77952258", "3. Implement logic to check if the retrieved value is not `null` and handle both cases (value is `null` or not).", "B", "0", "0", "angular/adev/shared-docs/providers/local-storage.ts_0_1596#0 | angular/adev/shared-docs/providers/local-storage.ts_0_1596#681 | TypeScript/tests/baselines/reference/indexedAccessAndNullableNarrowing.types_0_5809#4619", "提到错误键名和浏览器限制，未给出非空检查与两种分支。引文中的平台判断和异常时返回 null 都不能替代调用方对结果的判断。"]];
+const all=(sel,root=document)=>Array.from(root.querySelectorAll(sel));
+const pages=all('.page'),tabs=all('nav button'),checks=all('input[type=checkbox]'),save=document.getElementById('save');
+function show(i){
+ pages.forEach((p,k)=>{p.hidden=k!==i;tabs[k].classList.toggle('active',k===i)});
+ window.scrollTo(0,0);
+}
+function refresh(){
+ const n=checks.filter(c=>c.checked).length;
+ checks.forEach(c=>c.closest('section').classList.toggle('ok',c.checked));
+ document.getElementById('meter').textContent=n+' / 12 已核对';
+ save.disabled=n!==12;
+}
+function nextUnseen(){
+ const c=checks.find(c=>!c.checked);
+ if(!c){save.focus();return}
+ show(pages.indexOf(c.closest('.page')));
+ c.closest('section').scrollIntoView({block:'center'});
+}
+document.addEventListener('input',e=>{
+ const sec=e.target.closest('section');
+ if(sec && !e.target.matches('input[type=checkbox]'))sec.querySelector('input').checked=false;
+ refresh();
+});
+function csv(rows){
+ return '\ufeff'+rows.map(row=>row.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+save.onclick=()=>{
+ if(checks.some(c=>!c.checked))return;
+ for(const el of all('.score')){
+  const row=data[Number(el.dataset.row)+1], sel=all('select',el),txt=all('textarea',el);
+  row[3]=sel[0].value;row[4]=sel[1].value;row[5]=txt[1].value.trim();row[6]=txt[0].value.trim();
+  if(!row[5] || !row[6]){
+   el.closest('section').querySelector('input').checked=false;refresh();nextUnseen();alert('请补齐片段 ID 和判断依据。');return;
+  }
+ }
+ const u=URL.createObjectURL(new Blob([csv(data)],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=u;link.download='answer_review.csv';link.click();setTimeout(()=>URL.revokeObjectURL(u),10000);
+};
+show(0);refresh();
+</script></html>

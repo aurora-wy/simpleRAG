@@ -1,0 +1,17 @@
+{
+  "markdown.styles": [".vscode/klein.css"],
+  "markdown-pdf.styles": [".vscode/klein.css"],
+  "markdown-pdf.stylesRelativePathFile": false,
+  "markdown-pdf.includeDefaultStyles": false,
+  "markdown-pdf.highlight": true,
+  "markdown-pdf.highlightStyle": "github.css",
+  "markdown-pdf.printBackground": true,
+  "markdown-pdf.format": "A4",
+  "markdown-pdf.margin.top": "19mm",
+  "markdown-pdf.margin.bottom": "18mm",
+  "markdown-pdf.margin.left": "18mm",
+  "markdown-pdf.margin.right": "18mm",
+  "markdown-pdf.displayHeaderFooter": true,
+  "markdown-pdf.headerTemplate": "<div style='width:100%;margin:0 18mm;font:600 10px Arial;color:#002fa7;letter-spacing:1.6px;'>汪筠 23300120041</div>",
+  "markdown-pdf.footerTemplate": "<div style='width:100%;margin:0 18mm;text-align:right;font:10px Arial;color:#526789;'><span class='pageNumber'></span> &nbsp; / &nbsp; <span class='totalPages'></span></div>"
+}

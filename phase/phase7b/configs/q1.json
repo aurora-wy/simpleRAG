@@ -1,0 +1,19 @@
+{
+  "retriever": "rrf",
+  "k1": 1.2,
+  "b": 0.75,
+  "bm25_weight": 1,
+  "rrf_c": 60,
+  "selection": "rank",
+  "rounds": [
+    16,
+    16
+  ],
+  "read_cap": 6,
+  "read_budget": 600,
+  "planner": "keep",
+  "read": false,
+  "source": "off",
+  "guide": false,
+  "allow_stop": false
+}

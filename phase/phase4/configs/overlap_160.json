@@ -1,0 +1,11 @@
+{
+  "retriever": "rrf",
+  "top_k": 16,
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_c": 60,
+  "bm25_weight": 1.0,
+  "splitter": "overlap",
+  "chunk_size": 160,
+  "seed": 20261225
+}

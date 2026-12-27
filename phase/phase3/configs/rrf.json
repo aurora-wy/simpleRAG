@@ -1,0 +1,8 @@
+{
+  "retriever": "rrf",
+  "top_k": 32,
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_c": 60,
+  "bm25_weight": 1
+}

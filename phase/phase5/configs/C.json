@@ -1,0 +1,13 @@
+{
+  "retriever": "rrf",
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_c": 60,
+  "bm25_weight": 1.0,
+  "selection": "rank",
+  "route": "C",
+  "read_cap": 5,
+  "endpoint": false,
+  "fusion": "original",
+  "guide": false
+}
